@@ -438,7 +438,9 @@ tr:last-child td { border-bottom: none; }
   /* Mobile dropdown nav: hide nav by default and show when `.nav-open` is set on .sidebar */
   .sidebar { position: relative; }
   .nav-toggle { background: none; border: none; color: #fff; font-size: 20px; margin-left: auto; cursor: pointer; }
-  .sidebar nav { display: none; position: absolute; left: 0; right: 0; top: 56px; background: var(--ink); padding: 12px 16px; flex-direction: column; gap: 8px; box-shadow: 0 8px 22px rgba(0,0,0,0.14); z-index: 40; }
-  .sidebar.nav-open nav { display: flex; }
-  .sidebar nav button { width: 100%; }
+  .nav-toggle { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); color: #fff; font-size: 20px; margin-left: auto; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+  .sidebar nav { display: none; position: absolute; left: 8px; right: 8px; top: 56px; background: var(--surface); padding: 12px 14px; flex-direction: column; gap: 8px; box-shadow: 0 10px 30px rgba(11,22,30,0.18); z-index: 40; border-radius: 8px; border: 1px solid var(--border); transform-origin: top center; transform: scaleY(0); opacity: 0; transition: transform 180ms ease, opacity 160ms ease; }
+  .sidebar.nav-open nav { display: flex; transform: scaleY(1); opacity: 1; }
+  .sidebar nav button { width: 100%; text-align: left; padding: 10px 12px; background: transparent; border-radius: 6px; }
+  .sidebar nav button:hover { background: rgba(0,0,0,0.04); }
 }
