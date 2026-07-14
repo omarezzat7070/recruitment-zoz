@@ -125,3 +125,23 @@ function statusBadge(status) {
 function showAlert(container, message, type = 'error') {
   container.innerHTML = `<div class="alert ${type}">${escapeHtml(message)}</div>`;
 }
+
+// Mobile sidebar nav toggle: expects a button with class `nav-toggle` inside the `.sidebar`
+document.addEventListener('DOMContentLoaded', () => {
+  const sidebar = document.querySelector('.sidebar');
+  const toggle = document.querySelector('.nav-toggle');
+  if (!sidebar || !toggle) return;
+
+  // Toggle open/close
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sidebar.classList.toggle('nav-open');
+  });
+
+  // Close when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!sidebar.contains(e.target) && sidebar.classList.contains('nav-open')) {
+      sidebar.classList.remove('nav-open');
+    }
+  });
+});
