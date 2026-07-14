@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recruitment Pipeline</title>
+<script>
+  if (window.location.protocol === 'file:') {
+    const path = window.location.pathname.replace(/\\/g, '/');
+    const publicIndex = path.indexOf('/public/');
+    const route = publicIndex >= 0 ? path.substring(publicIndex + '/public/'.length) : path.split('/').pop();
+    const target = `http://127.0.0.1:5000/${route || ''}`;
+    window.location.replace(target);
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="landing">
+    <div class="auth-eyebrow">Recruitment Pipeline</div>
+    <h1>One shared pipeline for unit managers, team leaders and recruiters.</h1>
+    <p>Recruiters log candidates, team leaders and unit managers review, approve and set balances — all in one place.</p>
+
+    <div class="role-cards">
+      <div class="role-card um">
+        <div class="tag">Unit Manager</div>
+        <h3>Run the whole pipeline</h3>
+        <p>Approve team leaders, set balances, review every form.</p>
+        <div class="links">
+          <a href="/login.html">Log in</a> · <a href="/signup-unit-manager.html">Sign up</a>
+        </div>
+      </div>
+      <div class="role-card tl">
+        <div class="tag">Team Leader</div>
+        <h3>Manage your team</h3>
+        <p>Approve recruiters and review their candidate forms.</p>
+        <div class="links">
+          <a href="/login.html">Log in</a> · <a href="/signup-team-leader.html">Sign up</a>
+        </div>
+      </div>
+      <div class="role-card rc">
+        <div class="tag">Recruiter</div>
+        <h3>Log candidates</h3>
+        <p>Submit candidate forms and track their progress.</p>
+        <div class="links">
+          <a href="/login.html">Log in</a> · <a href="/signup-recruiter.html">Sign up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

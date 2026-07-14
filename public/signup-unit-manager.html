@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unit Manager Sign Up — Recruitment Pipeline</title>
+<script>
+  if (window.location.protocol === 'file:') {
+    const path = window.location.pathname.replace(/\\/g, '/');
+    const publicIndex = path.indexOf('/public/');
+    const route = publicIndex >= 0 ? path.substring(publicIndex + '/public/'.length) : path.split('/').pop();
+    const target = `http://127.0.0.1:5000/${route || ''}`;
+    window.location.replace(target);
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-eyebrow" style="color:var(--brand)">Unit Manager</div>
+      <h1>Create your account</h1>
+      <p class="auth-sub">Unit managers are approved instantly with the correct secret key.</p>
+
+      <div id="alertBox"></div>
+
+      <form id="signupForm">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" required />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" required minlength="6" />
+        </div>
+        <div class="field">
+          <label for="secretKey">Secret key</label>
+          <input type="password" id="secretKey" required />
+          <div class="hint">Given to you by your organization.</div>
+        </div>
+        <button type="submit" class="btn block" id="submitBtn">Create account</button>
+      </form>
+
+      <div class="auth-links">
+        <a href="/login.html">Already have an account? Log in</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('alertBox');
+      const submitBtn = document.getElementById('submitBtn');
+      alertBox.innerHTML = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating account...';
+
+      try {
+        const body = {
+          name: document.getElementById('name').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value,
+          secretKey: document.getElementById('secretKey').value
+        };
+        const data = await apiFetch('/api/auth/signup/unit-manager', { method: 'POST', body });
+        Auth.save(data.token, data.user);
+        window.location.href = '/unit-manager/index.html';
+      } catch (err) {
+        showAlert(alertBox, err.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create account';
+      }
+    });
+  </script>
+</body>
+</html>
