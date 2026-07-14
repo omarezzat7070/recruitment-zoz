@@ -443,4 +443,7 @@ tr:last-child td { border-bottom: none; }
   .sidebar.nav-open nav { display: flex; transform: scaleY(1); opacity: 1; }
   .sidebar nav button { width: 100%; text-align: left; padding: 10px 12px; background: transparent; border-radius: 6px; }
   .sidebar nav button:hover { background: rgba(0,0,0,0.04); }
+  /* Ensure nav button text is readable on the light panel */
+  .sidebar.nav-open nav button { color: var(--ink); }
+  .sidebar.nav-open nav button.active { background: rgba(0,0,0,0.06); color: var(--ink); }
 }
