@@ -2,6 +2,8 @@
 // options: { updateUrl(form) => string, onBack: fn, onSaved: fn }
 function renderFormDetail(container, form, options) {
   const { updateUrl, onBack, onSaved } = options;
+  const isAccepted = form.decision === 'accepted';
+  const isRejected = form.decision === 'rejected';
 
   container.innerHTML = `
     <button class="btn secondary small" id="backBtn" style="margin-bottom:16px;">&larr; Back to list</button>
@@ -43,7 +45,7 @@ function renderFormDetail(container, form, options) {
           </div>
           <div class="field">
             <label>Batch time</label>
-            <input type="datetime-local" id="f_batchTime" value="${toDatetimeLocal(form.batchTime)}" />
+            ${isAccepted && form.batchTime ? `<div>${escapeHtml(new Date(form.batchTime).toLocaleString())}</div>` : `<input type="datetime-local" id="f_batchTime" value="${toDatetimeLocal(form.batchTime)}" />`}
           </div>
         </div>
         <div class="field">
@@ -98,10 +100,10 @@ function renderFormDetail(container, form, options) {
         </div>
         <div class="field">
           <label>Decision</label>
-          <div class="decision-buttons">
+          ${isAccepted ? `<button type="button" class="btn small selected" disabled>✓ Accepted</button>` : isRejected ? `<button type="button" class="btn danger small selected" disabled>✕ Rejected</button>` : `<div class="decision-buttons">
             <button type="button" class="btn small ${form.decision === 'accepted' ? 'selected' : ''}" id="acceptBtn">✓ Accept</button>
             <button type="button" class="btn danger small ${form.decision === 'rejected' ? 'selected' : ''}" id="rejectBtn">✕ Reject</button>
-          </div>
+          </div>`}
           <input type="hidden" id="f_decision" value="${escapeHtml(form.decision)}" />
         </div>
       </div>
@@ -113,16 +115,18 @@ function renderFormDetail(container, form, options) {
   container.querySelector('#backBtn').addEventListener('click', onBack);
 
   const decisionInput = container.querySelector('#f_decision');
-  container.querySelector('#acceptBtn').addEventListener('click', () => {
-    decisionInput.value = 'accepted';
-    container.querySelector('#acceptBtn').classList.add('selected');
-    container.querySelector('#rejectBtn').classList.remove('selected');
-  });
-  container.querySelector('#rejectBtn').addEventListener('click', () => {
-    decisionInput.value = 'rejected';
-    container.querySelector('#rejectBtn').classList.add('selected');
-    container.querySelector('#acceptBtn').classList.remove('selected');
-  });
+  if (!isAccepted && !isRejected) {
+    container.querySelector('#acceptBtn').addEventListener('click', () => {
+      decisionInput.value = 'accepted';
+      container.querySelector('#acceptBtn').classList.add('selected');
+      container.querySelector('#rejectBtn').classList.remove('selected');
+    });
+    container.querySelector('#rejectBtn').addEventListener('click', () => {
+      decisionInput.value = 'rejected';
+      container.querySelector('#rejectBtn').classList.add('selected');
+      container.querySelector('#acceptBtn').classList.remove('selected');
+    });
+  }
 
   container.querySelector('#saveFormBtn').addEventListener('click', async () => {
     const alertBox = container.querySelector('#formAlert');
@@ -130,14 +134,22 @@ function renderFormDetail(container, form, options) {
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
 
-    const body = {
+      let stageValue = container.querySelector('#f_stage').value;
+      const decisionValue = decisionInput.value;
+      if (decisionValue === 'accepted' && stageValue === '1st interview') {
+        stageValue = '2nd interview';
+        const stageSelect = container.querySelector('#f_stage');
+        if (stageSelect) stageSelect.value = '2nd interview';
+      }
+
+      const body = {
       candidateName: container.querySelector('#f_candidateName').value,
       phoneNumber: container.querySelector('#f_phoneNumber').value,
       whatsappNumber: container.querySelector('#f_whatsappNumber').value,
       voiceLink: container.querySelector('#f_voiceLink').value,
       onlineInterviewTime: container.querySelector('#f_onlineInterviewTime').value || null,
       offlineInterviewTime: container.querySelector('#f_offlineInterviewTime').value || null,
-      batchTime: container.querySelector('#f_batchTime').value || null,
+        batchTime: container.querySelector('#f_batchTime') ? container.querySelector('#f_batchTime').value || null : null,
       onlineInterviewNotes: container.querySelector('#f_onlineInterviewNotes').value,
       offlineInterviewNotes: container.querySelector('#f_offlineInterviewNotes').value,
       offer: container.querySelector('#f_offer').value,
@@ -146,8 +158,8 @@ function renderFormDetail(container, form, options) {
       unitManagerName: container.querySelector('#f_unitManagerName').value,
       notes: container.querySelector('#f_notes').value,
       feedback: container.querySelector('#f_feedback').value,
-      stage: container.querySelector('#f_stage').value,
-      decision: decisionInput.value
+        stage: stageValue,
+        decision: decisionValue
     };
 
     try {
