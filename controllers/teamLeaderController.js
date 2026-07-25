@@ -7,6 +7,7 @@ function publicUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
+    phoneNumber: user.phoneNumber,
     role: user.role,
     status: user.status,
     balance: user.balance,

@@ -7,6 +7,7 @@ function publicUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
+    phoneNumber: user.phoneNumber,
     role: user.role,
     status: user.status,
     balance: user.balance,
@@ -18,7 +19,7 @@ function publicUser(user) {
 // POST /api/auth/signup/unit-manager
 async function signupUnitManager(req, res) {
   try {
-    const { name, email, password, secretKey } = req.body;
+    const { name, email, password, phoneNumber, secretKey } = req.body;
 
     if (!name || !email || !password || !secretKey) {
       return res.status(400).json({ message: 'Name, email, password and secret key are all required.' });
@@ -39,6 +40,7 @@ async function signupUnitManager(req, res) {
     const user = await User.create({
       name,
       email,
+      phoneNumber: phoneNumber ? phoneNumber.trim() : '',
       password: hashedPassword,
       role: 'unitManager',
       status: 'approved'
@@ -54,7 +56,7 @@ async function signupUnitManager(req, res) {
 // POST /api/auth/signup/team-leader
 async function signupTeamLeader(req, res) {
   try {
-    const { name, email, password, unitManagerName } = req.body;
+    const { name, email, password, phoneNumber, unitManagerName } = req.body;
 
     if (!name || !email || !password || !unitManagerName) {
       return res.status(400).json({ message: 'Name, email, password and unit manager name are all required.' });
@@ -70,6 +72,7 @@ async function signupTeamLeader(req, res) {
     const user = await User.create({
       name,
       email,
+      phoneNumber: phoneNumber ? phoneNumber.trim() : '',
       password: hashedPassword,
       role: 'teamLeader',
       status: 'pending',
@@ -88,7 +91,7 @@ async function signupTeamLeader(req, res) {
 // POST /api/auth/signup/recruiter
 async function signupRecruiter(req, res) {
   try {
-    const { name, email, password, teamLeaderName } = req.body;
+    const { name, email, password, phoneNumber, teamLeaderName } = req.body;
 
     if (!name || !email || !password || !teamLeaderName) {
       return res.status(400).json({ message: 'Name, email, password and team leader name are all required.' });
@@ -104,6 +107,7 @@ async function signupRecruiter(req, res) {
     const user = await User.create({
       name,
       email,
+      phoneNumber: phoneNumber ? phoneNumber.trim() : '',
       password: hashedPassword,
       role: 'recruiter',
       status: 'pending',

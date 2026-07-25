@@ -7,6 +7,7 @@ function publicUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
+    phoneNumber: user.phoneNumber,
     role: user.role,
     status: user.status,
     balance: user.balance,
@@ -72,6 +73,10 @@ async function getAllRecruiters(req, res) {
 
 // PUT /api/unit-manager/users/:id/balance  { balance }
 async function updateBalance(req, res) {
+  if (req.user.role !== 'unitManager') {
+    return res.status(403).json({ message: 'Only the unit manager can set balances.' });
+  }
+
   const { balance } = req.body;
 
   if (balance === undefined || isNaN(Number(balance))) {

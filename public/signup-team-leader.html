@@ -36,6 +36,10 @@
           <input type="email" id="email" required />
         </div>
         <div class="field">
+          <label for="phoneNumber">Phone number</label>
+          <input type="tel" id="phoneNumber" required />
+        </div>
+        <div class="field">
           <label for="password">Password</label>
           <input type="password" id="password" required minlength="6" />
         </div>
@@ -67,6 +71,7 @@
         const body = {
           name: document.getElementById('name').value.trim(),
           email: document.getElementById('email').value.trim(),
+          phoneNumber: document.getElementById('phoneNumber').value.trim(),
           password: document.getElementById('password').value,
           unitManagerName: document.getElementById('unitManagerName').value.trim()
         };
