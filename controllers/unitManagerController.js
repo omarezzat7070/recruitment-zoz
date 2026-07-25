@@ -59,6 +59,17 @@ async function rejectTeamLeader(req, res) {
   res.json({ message: `${teamLeader.name} rejected.`, teamLeader: publicUser(teamLeader) });
 }
 
+// DELETE /api/unit-manager/team-leaders/:id
+async function removeTeamLeader(req, res) {
+  const teamLeader = await User.findOneAndDelete({ _id: req.params.id, role: 'teamLeader' });
+
+  if (!teamLeader) {
+    return res.status(404).json({ message: 'Team leader not found.' });
+  }
+
+  res.json({ message: `${teamLeader.name} removed.` });
+}
+
 // GET /api/unit-manager/team-leaders
 async function getAllTeamLeaders(req, res) {
   const teamLeaders = await User.find({ role: 'teamLeader' }).sort({ createdAt: -1 });
@@ -108,6 +119,12 @@ async function getRejectedForms(req, res) {
   res.json({ forms });
 }
 
+// GET /api/unit-manager/forms/accepted
+async function getAcceptedForms(req, res) {
+  const forms = await CandidateForm.find({ decision: 'accepted' }).sort({ updatedAt: -1 });
+  res.json({ forms });
+}
+
 // GET /api/unit-manager/forms/:id
 async function getForm(req, res) {
   const form = await CandidateForm.findById(req.params.id);
@@ -142,11 +159,13 @@ module.exports = {
   getPendingTeamLeaders,
   approveTeamLeader,
   rejectTeamLeader,
+  removeTeamLeader,
   getAllTeamLeaders,
   getAllRecruiters,
   updateBalance,
   getAllForms,
   getRejectedForms,
+  getAcceptedForms,
   getForm,
   updateForm
 };

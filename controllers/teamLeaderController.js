@@ -53,6 +53,15 @@ async function rejectRecruiter(req, res) {
   res.json({ message: `${recruiter.name} rejected.`, recruiter: publicUser(recruiter) });
 }
 
+// DELETE /api/team-leader/recruiters/:id
+async function removeRecruiter(req, res) {
+  const recruiter = await User.findOneAndDelete({ _id: req.params.id, role: 'recruiter' });
+
+  if (!recruiter) return res.status(404).json({ message: 'Recruiter not found.' });
+
+  res.json({ message: `${recruiter.name} removed.` });
+}
+
 // GET /api/team-leader/recruiters
 // All recruiters that belong to this team leader (any status)
 async function getMyRecruiters(req, res) {
@@ -70,6 +79,16 @@ async function getMyForms(req, res) {
   const forms = await CandidateForm.find({
     teamLeaderName: { $regex: `^${escapeRegex(req.user.name)}$`, $options: 'i' }
   }).sort({ createdAt: -1 });
+
+  res.json({ forms });
+}
+
+// GET /api/team-leader/forms/accepted
+async function getAcceptedForms(req, res) {
+  const forms = await CandidateForm.find({
+    teamLeaderName: { $regex: `^${escapeRegex(req.user.name)}$`, $options: 'i' },
+    decision: 'accepted'
+  }).sort({ updatedAt: -1 });
 
   res.json({ forms });
 }
@@ -115,8 +134,10 @@ module.exports = {
   getPendingRecruiters,
   approveRecruiter,
   rejectRecruiter,
+  removeRecruiter,
   getMyRecruiters,
   getMyForms,
+  getAcceptedForms,
   getForm,
   updateForm
 };

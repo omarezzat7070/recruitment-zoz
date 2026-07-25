@@ -6,6 +6,7 @@ const tabTitles = {
   teamleaders: 'Team Leaders',
   recruiters: 'Recruiters',
   forms: 'Candidate Forms',
+  accepted: 'Accepted Candidates',
   rejected: 'Rejected Candidates'
 };
 
@@ -23,6 +24,7 @@ function switchTab(tab) {
   if (tab === 'teamleaders') loadTeamLeaders();
   if (tab === 'recruiters') loadRecruiters();
   if (tab === 'forms') loadForms();
+  if (tab === 'accepted') loadAcceptedForms();
   if (tab === 'rejected') loadRejectedForms();
 }
 
@@ -116,7 +118,10 @@ function renderAllTLTable(container, list) {
             <td>${escapeHtml(tl.email)}</td>
             <td>${statusBadge(tl.status)}</td>
             <td><input type="number" style="width:100px" value="${tl.balance}" data-balance-input="${tl.id}" /></td>
-            <td><button class="btn small" data-save-balance="${tl.id}">Save</button></td>
+            <td>
+              <button class="btn small" data-save-balance="${tl.id}">Save</button>
+              <button class="btn danger small" data-remove-team-leader="${tl.id}">Remove</button>
+            </td>
           </tr>
         `).join('')}
       </tbody>
@@ -134,6 +139,13 @@ function renderAllTLTable(container, list) {
       } catch {
         btn.disabled = false;
       }
+    });
+  });
+  container.querySelectorAll('[data-remove-team-leader]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm(`Remove ${escapeHtml(btn.dataset.removeTeamLeader)}?`)) return;
+      await apiFetch(`/api/unit-manager/team-leaders/${btn.dataset.removeTeamLeader}`, { method: 'DELETE' });
+      switchTab(document.querySelector('.tab-link.active').dataset.tab);
     });
   });
 }
@@ -158,7 +170,10 @@ async function loadRecruiters() {
               <td>${escapeHtml(rc.teamLeaderName)}</td>
               <td>${statusBadge(rc.status)}</td>
               <td><input type="number" style="width:100px" value="${rc.balance}" data-balance-input="${rc.id}" /></td>
-              <td><button class="btn small" data-save-balance="${rc.id}">Save</button></td>
+              <td>
+                <button class="btn small" data-save-balance="${rc.id}">Save</button>
+                <button class="btn danger small" data-remove-recruiter="${rc.id}">Remove</button>
+              </td>
             </tr>
           `).join('')}
         </tbody>
@@ -176,6 +191,13 @@ async function loadRecruiters() {
         } catch {
           btn.disabled = false;
         }
+      });
+    });
+    container.querySelectorAll('[data-remove-recruiter]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm(`Remove ${escapeHtml(btn.dataset.removeRecruiter)}?`)) return;
+        await apiFetch(`/api/unit-manager/recruiters/${btn.dataset.removeRecruiter}`, { method: 'DELETE' });
+        switchTab(document.querySelector('.tab-link.active').dataset.tab);
       });
     });
   } catch (err) {
@@ -212,6 +234,39 @@ async function loadForms() {
     `;
     container.querySelectorAll('[data-form-id]').forEach((row) => {
       row.addEventListener('click', () => openFormDetail(row.dataset.formId));
+    });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function loadAcceptedForms() {
+  document.getElementById('acceptedFormsList').innerHTML = '';
+  try {
+    const data = await apiFetch('/api/unit-manager/forms/accepted');
+    const container = document.getElementById('acceptedFormsList');
+    if (!data.forms.length) {
+      container.innerHTML = '<div class="empty-state">No accepted candidates yet.</div>';
+      return;
+    }
+    container.innerHTML = `
+      <table>
+        <thead><tr><th>Candidate</th><th>Recruiter</th><th>Team leader</th><th>Stage</th><th>Accepted</th></tr></thead>
+        <tbody>
+          ${data.forms.map((f) => `
+            <tr style="cursor:pointer" data-form-id="${f._id}">
+              <td>${escapeHtml(f.candidateName)}</td>
+              <td>${escapeHtml(f.recruiterName)}</td>
+              <td>${escapeHtml(f.teamLeaderName)}</td>
+              <td>${f.stage ? escapeHtml(f.stage) : '<span class="hint">—</span>'}</td>
+              <td>${new Date(f.updatedAt).toLocaleDateString()}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    container.querySelectorAll('[data-form-id]').forEach((row) => {
+      row.addEventListener('click', () => openAcceptedFormDetail(row.dataset.formId));
     });
   } catch (err) {
     console.error(err);
@@ -261,6 +316,23 @@ async function openFormDetail(id) {
     renderFormDetail(detailView, data.form, {
       updateUrl: (f) => `/api/unit-manager/forms/${f._id}`,
       onBack: () => loadForms(),
+      onSaved: (updated) => { data.form = updated; }
+    });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function openAcceptedFormDetail(id) {
+  try {
+    const data = await apiFetch(`/api/unit-manager/forms/${id}`);
+    document.getElementById('acceptedFormsList').innerHTML = '';
+    const detailView = document.getElementById('formDetailView');
+    detailView.classList.remove('hidden');
+
+    renderFormDetail(detailView, data.form, {
+      updateUrl: (f) => `/api/unit-manager/forms/${f._id}`,
+      onBack: () => loadAcceptedForms(),
       onSaved: (updated) => { data.form = updated; }
     });
   } catch (err) {
