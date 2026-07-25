@@ -18,6 +18,7 @@ router.put('/users/:id/balance', ctrl.updateBalance);
 router.get('/forms', ctrl.getAllForms);
 router.get('/forms/rejected', ctrl.getRejectedForms);
 router.get('/forms/accepted', ctrl.getAcceptedForms);
+router.get('/forms/other-unit-managers', ctrl.getOtherUnitManagerForms);
 router.get('/forms/:id', ctrl.getForm);
 router.put('/forms/:id', ctrl.updateForm);
 

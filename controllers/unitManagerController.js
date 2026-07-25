@@ -125,6 +125,25 @@ async function getAcceptedForms(req, res) {
   res.json({ forms });
 }
 
+// GET /api/unit-manager/forms/other-unit-managers
+async function getOtherUnitManagerForms(req, res) {
+  const forms = await CandidateForm.find({
+    unitManagerName: { $exists: true, $ne: '', $ne: req.user.name }
+  }).sort({ createdAt: -1 });
+
+  const groupedForms = Object.values(forms.reduce((acc, form) => {
+    const name = form.unitManagerName || 'Unknown';
+    if (!acc[name]) acc[name] = [];
+    acc[name].push(form);
+    return acc;
+  }, {})).map((group) => ({
+    unitManagerName: group[0].unitManagerName || 'Unknown',
+    forms: group
+  }));
+
+  res.json({ forms, groupedForms });
+}
+
 // GET /api/unit-manager/forms/:id
 async function getForm(req, res) {
   const form = await CandidateForm.findById(req.params.id);
@@ -166,6 +185,7 @@ module.exports = {
   getAllForms,
   getRejectedForms,
   getAcceptedForms,
+  getOtherUnitManagerForms,
   getForm,
   updateForm
 };

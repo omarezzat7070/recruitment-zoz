@@ -30,6 +30,8 @@
         <button class="tab-link" data-tab="forms">Candidate Forms</button>
         <button class="tab-link" data-tab="accepted">Accepted Candidates</button>
         <button class="tab-link" data-tab="rejected">Rejected Candidates</button>
+        <button class="tab-link" data-tab="otherumcandidates">Other UM Candidates</button>
+        <button class="tab-link" data-tab="profile">Profile</button>
       </nav>
       <button class="logout-btn" onclick="Auth.logout()">Log out</button>
     </aside>
@@ -95,6 +97,20 @@
           <div class="card">
             <div class="card-head"><h3>Rejected candidates</h3></div>
             <div id="rejectedFormsList"></div>
+          </div>
+        </section>
+
+        <section id="tab-otherumcandidates" class="hidden">
+          <div class="card">
+            <div class="card-head"><h3>Other UM candidates</h3></div>
+            <div id="otherUMCandidatesList"></div>
+          </div>
+        </section>
+
+        <section id="tab-profile" class="hidden">
+          <div class="card">
+            <div class="card-head"><h3>My profile</h3></div>
+            <div id="profileFormContainer"></div>
           </div>
         </section>
       </div>

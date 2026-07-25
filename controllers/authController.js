@@ -163,4 +163,41 @@ async function getMe(req, res) {
   res.json({ user: publicUser(req.user) });
 }
 
-module.exports = { signupUnitManager, signupTeamLeader, signupRecruiter, login, getMe };
+// PUT /api/auth/profile
+async function updateProfile(req, res) {
+  try {
+    const { name, email, phoneNumber, currentPassword, newPassword } = req.body;
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    if (name) user.name = name.trim();
+    if (email) user.email = email.toLowerCase().trim();
+    if (phoneNumber !== undefined) user.phoneNumber = phoneNumber.trim();
+
+    const existing = await User.findOne({ email: user.email, _id: { $ne: user._id } });
+    if (existing) {
+      return res.status(409).json({ message: 'An account with this email already exists.' });
+    }
+
+    if (currentPassword && newPassword) {
+      const match = await bcrypt.compare(currentPassword, user.password);
+      if (!match) {
+        return res.status(401).json({ message: 'Current password is incorrect.' });
+      }
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: 'New password must be at least 6 characters.' });
+      }
+      user.password = await bcrypt.hash(newPassword, 10);
+    }
+
+    await user.save();
+    res.json({ message: 'Profile updated.', user: publicUser(user) });
+  } catch (err) {
+    res.status(500).json({ message: 'Something went wrong updating the profile.', error: err.message });
+  }
+}
+
+module.exports = { signupUnitManager, signupTeamLeader, signupRecruiter, login, getMe, updateProfile };

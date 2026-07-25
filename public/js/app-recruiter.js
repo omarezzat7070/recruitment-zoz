@@ -4,7 +4,7 @@ initNotifBell();
 // Pre-fill the team leader name field from signup, if known
 document.getElementById('teamLeaderName').value = currentUser.teamLeaderName || '';
 
-const tabTitles = { newform: 'New Form', myforms: 'My Forms', balance: 'Balance' };
+const tabTitles = { newform: 'New Form', myforms: 'My Forms', balance: 'Balance', profile: 'Profile' };
 
 document.querySelectorAll('.tab-link').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -18,6 +18,7 @@ function switchTab(tab) {
 
   if (tab === 'myforms') loadMyForms();
   if (tab === 'balance') loadBalance();
+  if (tab === 'profile') loadProfile();
 }
 
 // ---------- New form ----------
@@ -191,6 +192,62 @@ async function loadBalance() {
   try {
     const data = await apiFetch('/api/auth/me');
     document.getElementById('balanceValue').textContent = data.user.balance;
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function loadProfile() {
+  try {
+    const data = await apiFetch('/api/auth/me');
+    const container = document.getElementById('profileFormContainer');
+    container.innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head"><h3>Account details</h3></div>
+        <div class="form-grid">
+          <div class="field"><label>Role</label><div>${escapeHtml(data.user.role)}</div></div>
+          <div class="field"><label>Status</label><div>${escapeHtml(data.user.status)}</div></div>
+          <div class="field"><label>Team leader</label><div>${escapeHtml(data.user.teamLeaderName || '—')}</div></div>
+          <div class="field"><label>Balance</label><div>${data.user.balance}</div></div>
+        </div>
+      </div>
+      <form id="profileForm" class="form-card">
+        <div class="field">
+          <label for="profileName">Full name</label>
+          <input type="text" id="profileName" value="${escapeHtml(data.user.name)}" required />
+        </div>
+        <div class="field">
+          <label for="profileEmail">Email</label>
+          <input type="email" id="profileEmail" value="${escapeHtml(data.user.email)}" required />
+        </div>
+        <div class="field">
+          <label for="profilePhone">Phone number</label>
+          <input type="tel" id="profilePhone" value="${escapeHtml(data.user.phoneNumber || '')}" />
+        </div>
+        <div class="field">
+          <label for="profileCurrentPassword">Current password</label>
+          <input type="password" id="profileCurrentPassword" />
+        </div>
+        <div class="field">
+          <label for="profileNewPassword">New password</label>
+          <input type="password" id="profileNewPassword" minlength="6" />
+        </div>
+        <button type="submit" class="btn">Save profile</button>
+      </form>
+    `;
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById('profileName').value.trim(),
+        email: document.getElementById('profileEmail').value.trim(),
+        phoneNumber: document.getElementById('profilePhone').value.trim(),
+        currentPassword: document.getElementById('profileCurrentPassword').value,
+        newPassword: document.getElementById('profileNewPassword').value
+      };
+      const updated = await apiFetch('/api/auth/profile', { method: 'PUT', body });
+      Auth.save(Auth.getToken(), updated.user);
+      loadProfile();
+    });
   } catch (err) {
     console.error(err);
   }
